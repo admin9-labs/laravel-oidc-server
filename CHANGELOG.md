@@ -5,6 +5,20 @@ All notable changes to `admin9/laravel-oidc-server` will be documented in this f
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2]
+
+### Changed
+
+- Add formal PHP 8.4 and 8.5 support alongside PHP 8.2 and 8.3. We recommend PHP 8.4 for development and production. Composer requires PHP `^8.2` and Passport `^12.0|^13.7.1`.
+- Expand CI to 13 [compatibility combinations](README.md#requirements) plus three upstream SSO jobs and three clean Laravel 13 distribution installs on PHP 8.3–8.5.
+- Restrict the two Laravel 11 CI jobs' Composer advisory exception to `laravel/framework` `^11.35` during resolution. This excluded four advisories affecting `phpseclib` 4.0.1. Audits still reported 35 advisories against Laravel 11.57.2, which is past security support.
+
+### Local verification for 2.0.2
+
+- On 2026-12-15, PHPUnit and Pest completed 26 full runs across 13 combinations with 45,718 assertions, zero failures and zero errors. All 66 skips were specific to the installed Passport major version. PHP 8.4.28 and 8.5.13 produced no PHP warnings or deprecations.
+- All runs exercised real Redis atomic operations. Each PHP line passed 10 HTTP concurrency scenarios, a Redis outage check and end-to-end SSO. Five clean Laravel installations passed using locally built ZIP archives.
+- See the [release notes](docs/release-notes-2.0.2.md) for the verification scope. GitHub Actions and exact-version Packagist installation are separate release checks.
+
 ## [2.0.1] - 2026-11-26
 
 ### Security

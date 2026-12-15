@@ -2,11 +2,19 @@
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/admin9/laravel-oidc-server.svg?style=flat-square)](https://packagist.org/packages/admin9/laravel-oidc-server)
 [![Total Downloads](https://img.shields.io/packagist/dt/admin9/laravel-oidc-server.svg?style=flat-square)](https://packagist.org/packages/admin9/laravel-oidc-server)
-[![License](https://img.shields.io/packagist/l/admin9/laravel-oidc-server.svg?style=flat-square)](https://packagist.org/packages/admin9/laravel-oidc-server)
+[![License](https://img.shields.io/packagist/l/admin9/laravel-oidc-server.svg?style=flat-square)](https://github.com/admin9-labs/laravel-oidc-server/blob/main/LICENSE.md)
+[![Tests](https://github.com/admin9-labs/laravel-oidc-server/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/admin9-labs/laravel-oidc-server/actions/workflows/tests.yml?query=branch%3Amain)
+[![Integration SSO](https://github.com/admin9-labs/laravel-oidc-server/actions/workflows/integration-sso.yml/badge.svg?branch=main)](https://github.com/admin9-labs/laravel-oidc-server/actions/workflows/integration-sso.yml?query=branch%3Amain)
+
+[![PHP 8.2 | 8.3 | 8.4 | 8.5](https://img.shields.io/badge/PHP-8.2%20%7C%208.3%20%7C%208.4%20%7C%208.5-777BB4?style=flat-square)](#requirements)
+[![Laravel 11 | 12 | 13](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20?style=flat-square)](#requirements)
+[![Passport 12 | 13](https://img.shields.io/badge/Passport-12%20%7C%2013-2563EB?style=flat-square)](#requirements)
 
 [English](README.md) | [中文文档](docs/zh-CN/README.md)
 
-OpenID Connect Server for Laravel Passport — adds OIDC Discovery, JWKS, UserInfo, Token Introspection, Token Revocation, and RP-Initiated Logout to any Laravel + Passport application.
+Laravel OIDC Server adds OpenID Connect to Laravel 11–13 applications using Laravel Passport 12/13 on PHP 8.2–8.5. It provides discovery, JWKS, UserInfo, token introspection and revocation, and RP-initiated logout.
+
+**PHP 8.5 is officially supported.** All three PHP 8.5 combinations passed the full PHPUnit and Pest suites locally on PHP 8.5.13. Laravel 13 with Passport 13 also passed real Redis concurrency and end-to-end SSO checks. See the [v2.0.2 verification results](https://github.com/admin9-labs/laravel-oidc-server/blob/main/CHANGELOG.md#local-verification-for-202).
 
 Version 2.0 implements the authentication contract: real `auth_time`, `max_age`, and transaction-bound reauthentication. Host integration is required; see the [2.0 upgrade guide](docs/upgrading-to-2.0.0.md).
 
@@ -14,12 +22,20 @@ The [2.0 design](docs/authentication-freshness-2.0.md) defines the acceptance ga
 
 ## Requirements
 
-- PHP 8.2+
+- PHP 8.2 is the minimum. We also support 8.3, 8.4 and 8.5. We use PHP 8.4 for development and recommend it for production. PHP 8.6 is outside the tested range.
 - Laravel 11, 12, or 13
 - Laravel Passport 12.x or 13.x (13.7.1 and later)
 - Shared server-side sessions, session blocking, and shared Redis atomic state
 
-Supported combinations: Laravel 11/12 with Passport 12/13 on PHP 8.2+, and Laravel 13 with Passport 13 on PHP 8.3+. Laravel 13 with Passport 12 is not compatible with upstream requirements. See the [stable release scope and known limits](docs/releasing-2.0.0.md).
+| Laravel | Passport | PHP versions tested with each Passport line |
+| --- | --- | --- |
+| 11 | 12.x, 13.x (≥13.7.1) | 8.2 |
+| 12 | 12.x, 13.x (≥13.7.1) | 8.2, 8.3, 8.4, 8.5 |
+| 13 | 13.x (≥13.7.1) | 8.3, 8.4, 8.5 |
+
+Composer requires PHP `^8.2`. PHPUnit and Pest cover the 13 combinations above. Composer selects compatible releases within each line based on the framework and Passport constraints. For example, Passport 13.13.0 requires Laravel 12 or 13. Laravel 13 requires PHP 8.3+ and Passport 13.
+
+Laravel 11 is retained for compatibility and is past its security support period. See the [compatibility checks](https://github.com/admin9-labs/laravel-oidc-server/blob/main/CONTRIBUTING.md#running-tests) and [2.0 release scope](https://github.com/admin9-labs/laravel-oidc-server/blob/main/docs/releasing-2.0.0.md).
 
 ## Quick Start
 

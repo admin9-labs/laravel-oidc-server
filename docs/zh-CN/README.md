@@ -2,9 +2,19 @@
 
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/admin9/laravel-oidc-server.svg?style=flat-square)](https://packagist.org/packages/admin9/laravel-oidc-server)
 [![Total Downloads](https://img.shields.io/packagist/dt/admin9/laravel-oidc-server.svg?style=flat-square)](https://packagist.org/packages/admin9/laravel-oidc-server)
-[![License](https://img.shields.io/packagist/l/admin9/laravel-oidc-server.svg?style=flat-square)](https://packagist.org/packages/admin9/laravel-oidc-server)
+[![License](https://img.shields.io/packagist/l/admin9/laravel-oidc-server.svg?style=flat-square)](https://github.com/admin9-labs/laravel-oidc-server/blob/main/LICENSE.md)
+[![Tests](https://github.com/admin9-labs/laravel-oidc-server/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/admin9-labs/laravel-oidc-server/actions/workflows/tests.yml?query=branch%3Amain)
+[![Integration SSO](https://github.com/admin9-labs/laravel-oidc-server/actions/workflows/integration-sso.yml/badge.svg?branch=main)](https://github.com/admin9-labs/laravel-oidc-server/actions/workflows/integration-sso.yml?query=branch%3Amain)
 
-适用于 Laravel Passport 的 OpenID Connect 服务器 — 为任何 Laravel + Passport 应用程序添加 OIDC 发现、JWKS、用户信息、令牌自省、令牌撤销和 RP 发起的登出功能。
+[![PHP 8.2 | 8.3 | 8.4 | 8.5](https://img.shields.io/badge/PHP-8.2%20%7C%208.3%20%7C%208.4%20%7C%208.5-777BB4?style=flat-square)](#系统要求)
+[![Laravel 11 | 12 | 13](https://img.shields.io/badge/Laravel-11%20%7C%2012%20%7C%2013-FF2D20?style=flat-square)](#系统要求)
+[![Passport 12 | 13](https://img.shields.io/badge/Passport-12%20%7C%2013-2563EB?style=flat-square)](#系统要求)
+
+[English](../../README.md) | [中文文档](README.md)
+
+Laravel OIDC Server 为使用 Laravel Passport 12/13 的 Laravel 11–13 应用提供 OpenID Connect 服务，支持 PHP 8.2–8.5。功能包括服务发现、JWKS 公钥发布、用户信息、令牌自省与撤销，以及 RP 发起的登出。
+
+**PHP 8.5 已正式支持。** PHP 8.5.13 下的三种组合均已在本地通过 PHPUnit 和 Pest 全量测试。Laravel 13 与 Passport 13 的组合还通过了真实 Redis 并发和端到端 SSO 验证。详见 [v2.0.2 验收记录](../../CHANGELOG.md#local-verification-for-202)。
 
 2.0 版本实现认证契约：真实 `auth_time`、`max_age` 和绑定事务的重新认证。必须完成宿主接入，详见[2.0 升级说明](upgrading-to-2.0.0.md)。
 
@@ -12,12 +22,20 @@
 
 ## 系统要求
 
-- PHP 8.2+
+- 最低版本为 PHP 8.2，正式支持 8.3、8.4 和 8.5。开发和生产环境推荐使用 PHP 8.4。PHP 8.6 尚未纳入验收。
 - Laravel 11、12 或 13
 - Laravel Passport 12.x，或 13.7.1 及以上的 13.x 版本
-- 共享服务端 session、session blocking 和 Redis 原子状态
+- 共享的服务端会话、会话阻塞（session blocking）和共享的 Redis 原子状态
 
-支持组合：Laravel 11/12 + Passport 12/13 使用 PHP 8.2+；Laravel 13 + Passport 13 使用 PHP 8.3+。上游依赖不支持 Laravel 13 + Passport 12。参见[正式版范围及已知限制](../releasing-2.0.0.md)。
+| Laravel | Passport | 每条 Passport 版本线覆盖的 PHP 版本 |
+| --- | --- | --- |
+| 11 | 12.x、13.x（≥13.7.1） | 8.2 |
+| 12 | 12.x、13.x（≥13.7.1） | 8.2、8.3、8.4、8.5 |
+| 13 | 13.x（≥13.7.1） | 8.3、8.4、8.5 |
+
+Composer 的 PHP 约束为 `^8.2`。上表列出 PHPUnit 和 Pest 覆盖的 13 种组合。Composer 会根据 Laravel 和 Passport 的依赖约束选择具体版本。例如，Passport 13.13.0 要求 Laravel 12 或 13。Laravel 13 要求 PHP 8.3 及以上和 Passport 13。
+
+Laravel 11 已结束安全维护，仅保留兼容性验证。参见[兼容性测试说明](../../CONTRIBUTING.md#running-tests)和 [2.0 正式版范围及已知限制](../releasing-2.0.0.md)。
 
 ## 快速开始
 

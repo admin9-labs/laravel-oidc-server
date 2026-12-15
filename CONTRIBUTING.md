@@ -5,7 +5,7 @@ to get started.
 
 ## Development Environment
 
-Requirements: PHP 8.2+ and Composer.
+Use PHP 8.4 for development. The [compatibility matrix](README.md#requirements) covers PHP 8.2–8.5. Install Composer, SQLite, `ext-redis` and a `redis-server` executable on `PATH`. The Redis tests start their own processes on private Unix sockets.
 
 ```bash
 git clone https://github.com/admin9-labs/laravel-oidc-server.git
@@ -23,13 +23,18 @@ php vendor/bin/testbench passport:install
 
 ## Running Tests
 
-The project supports both PHPUnit 11 and Pest 3. Either runner works:
+Run both test runners for each affected combination. Laravel 11 and 12 use PHPUnit 11 with Pest 3. Laravel 13 uses PHPUnit 12 with Pest 4.
 
 ```bash
-vendor/bin/phpunit
-# or
-vendor/bin/pest
+composer validate --strict --no-check-publish
+composer check-platform-reqs
+vendor/bin/phpunit --display-all-issues --display-skipped
+vendor/bin/pest --display-all-issues --display-skipped
 ```
+
+To reproduce a specific job, use a clean checkout with its PHP version and the `composer update --with` constraints in [Tests](.github/workflows/tests.yml). Only the two Laravel 11 jobs allow Composer to resolve `laravel/framework` `^11.35` despite advisories. The exception applies to dependency resolution in those disposable jobs. Audits still report the framework advisories.
+
+Review skips against the installed Passport version. All four `RedisAtomicStateTest` cases must run. See the [integration fixture](tests/Integration/README.md) for SSO, HTTP concurrency, storage outage and clean distribution checks.
 
 Test files live in `tests/` and follow PSR-4 autoloading under
 `Admin9\OidcServer\Tests\`. The PHPUnit configuration is in `phpunit.xml`.

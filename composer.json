@@ -1,6 +1,6 @@
 {
     "name": "admin9/laravel-oidc-server",
-    "description": "OpenID Connect Server for Laravel Passport — adds OIDC Discovery, JWKS, UserInfo, Token Introspection, Token Revocation, and RP-Initiated Logout.",
+    "description": "OpenID Connect server for Laravel 11–13 and Laravel Passport 12/13 on PHP 8.2–8.5. Includes discovery, JWKS, UserInfo, token introspection and revocation, and RP-initiated logout.",
     "keywords": ["laravel", "passport", "oidc", "openid-connect", "oauth2"],
     "license": "MIT",
     "type": "library",

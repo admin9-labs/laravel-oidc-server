@@ -17,63 +17,31 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+        laravel_name: ['11', '12', '13']
+        passport: ['^12.0', '^13.7.1']
+        exclude:
+          - { laravel_name: '11', php: '8.3' }
+          - { laravel_name: '11', php: '8.4' }
+          - { laravel_name: '11', php: '8.5' }
+          - { laravel_name: '13', php: '8.2' }
+          - { laravel_name: '13', passport: '^12.0' }
         include:
-          - php: '8.2'
-            laravel_name: '11'
+          - laravel_name: '11'
             laravel: '^11.35'
-            passport: '^12.0'
             testbench: '^9.15'
             pest: '^3.0'
             phpunit: '^11.0'
-            allow_insecure_framework_solve: true
-          - php: '8.2'
-            laravel_name: '11'
-            laravel: '^11.35'
-            passport: '^13.0'
-            testbench: '^9.15'
-            pest: '^3.0'
-            phpunit: '^11.0'
-            allow_insecure_framework_solve: true
-          - php: '8.2'
-            laravel_name: '12'
+          - laravel_name: '12'
             laravel: '^12.0'
-            passport: '^12.0'
             testbench: '^10.0'
             pest: '^3.0'
             phpunit: '^11.0'
-            allow_insecure_framework_solve: false
-          - php: '8.2'
-            laravel_name: '12'
-            laravel: '^12.0'
-            passport: '^13.0'
-            testbench: '^10.0'
-            pest: '^3.0'
-            phpunit: '^11.0'
-            allow_insecure_framework_solve: false
-          - php: '8.3'
-            laravel_name: '12'
-            laravel: '^12.0'
-            passport: '^12.0'
-            testbench: '^10.0'
-            pest: '^3.0'
-            phpunit: '^11.0'
-            allow_insecure_framework_solve: false
-          - php: '8.3'
-            laravel_name: '12'
-            laravel: '^12.0'
-            passport: '^13.0'
-            testbench: '^10.0'
-            pest: '^3.0'
-            phpunit: '^11.0'
-            allow_insecure_framework_solve: false
-          - php: '8.3'
-            laravel_name: '13'
+          - laravel_name: '13'
             laravel: '^13.0'
-            passport: '^13.0'
             testbench: '^11.0'
             pest: '^4.0'
             phpunit: '^12.0'
-            allow_insecure_framework_solve: false
 
     steps:
       - name: Checkout
@@ -84,18 +52,31 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, openssl, pdo, sqlite, pdo_sqlite, redis
+          ini-values: error_reporting=E_ALL
           coverage: none
+
+      - name: Cache Composer downloads
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/composer/files
+          key: composer-${{ runner.os }}-${{ matrix.php }}-${{ matrix.laravel_name }}-${{ matrix.passport }}-${{ hashFiles('composer.json') }}
 
       - name: Install Redis for independent-process acceptance tests
         run: |
           sudo apt-get update
           sudo apt-get install --yes redis-server
+          redis-server --version
+          php -r 'exit(extension_loaded("redis") ? 0 : 1);'
 
       - name: Allow Laravel 11 compatibility solve
-        if: ${{ matrix.allow_insecure_framework_solve }}
-        run: composer config policy.advisories.block false
+        if: matrix.php == '8.2' && matrix.laravel_name == '11'
+        run: |
+          composer config --json policy.advisories.ignore \
+            '{"laravel/framework":{"constraint":"^11.35","on-audit":false,"reason":"Laravel 11 compatibility tests only"}}'
 
       - name: Install dependencies
+        env:
+          COMPOSER_CACHE_DIR: ${{ runner.temp }}/composer
         run: |
           composer update \
             --with laravel/framework:${{ matrix.laravel }} \
@@ -107,33 +88,40 @@ jobs:
             --no-interaction \
             --prefer-dist
 
-      - name: Validate composer manifest
-        run: composer validate --strict --no-check-publish
+      - name: Validate Composer manifest and platform requirements
+        run: |
+          composer validate --strict --no-check-publish
+          composer check-platform-reqs
 
       - name: Run PHPUnit
-        run: vendor/bin/phpunit
+        run: vendor/bin/phpunit --display-all-issues --display-skipped
 
       - name: Run Pest
-        run: vendor/bin/pest
+        run: vendor/bin/pest --display-all-issues --display-skipped
 
   clean-install:
-    name: Clean dist / PHP 8.3 / Laravel 13 / Passport 13
+    name: Clean dist / PHP ${{ matrix.php }} / Laravel 13 / Passport 13
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5']
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: ${{ matrix.php }}
           extensions: mbstring, openssl, pdo, sqlite, pdo_sqlite, redis, dom
+          ini-values: error_reporting=E_ALL
           coverage: none
       - name: Install fixed candidate in an independent production dependency tree
         run: bash tests/Integration/install-dist.sh "${{ github.sha }}"
       - name: Save sanitized distribution evidence
         uses: actions/upload-artifact@v7
         with:
-          name: dist-results-${{ github.sha }}
+          name: dist-results-${{ github.sha }}-php${{ matrix.php }}
           path: /tmp/oidc-dist.*/host/dist-results.json
           if-no-files-found: error
           retention-days: 7
